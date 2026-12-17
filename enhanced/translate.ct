@@ -9,6 +9,7 @@ Export last open.
 Export hoist parens.
 Export paren depth.
 Export merge lines from.
+Export expand line.
 
 To leading spaces:
   expect line as string.
@@ -280,11 +281,210 @@ To merge lines from:
   Set nl to text together using text and "\n".
   return text together using nl and rest.
 
+To trim spaces:
+  expect s as string.
+  Set n to length of using s.
+  Set lead to 0.
+  Set scanning to true.
+  Set big to n is greater than 0.
+  If big:
+    Set n1 to n minus 1.
+    Set idxs to range numbers using 0 and n1.
+    Repeat for each i in idxs:
+      Set active to scanning.
+      If active:
+        Set j to i plus 1.
+        Set ch to slice of using s and i and j.
+        Set code to character code using ch.
+        If code is equal to 32:
+          Set lead to lead plus 1.
+        Otherwise:
+          Set scanning to false.
+  Set trail to n.
+  Set back to true.
+  Set n2 to n minus 1.
+  Set idxs2 to range numbers using 0 and n2.
+  Repeat for each k in idxs2:
+    Set pos to n2 minus k.
+    Set active2 to back.
+    If active2:
+      Set pos1 to pos plus 1.
+      Set ch2 to slice of using s and pos and pos1.
+      Set code2 to character code using ch2.
+      If code2 is equal to 32:
+        Set trail to pos.
+      Otherwise:
+        Set back to false.
+  Set lo to lead.
+  Set hi to trail.
+  Set ok to at least using hi and lo.
+  If negate using ok:
+    return "".
+  return slice of using s and lo and hi.
+
+To strip tail stop:
+  expect s as string.
+  Set t to trim spaces using s.
+  Set n to length of using t.
+  Set small to n is less than 1.
+  If small:
+    return t.
+  Set last to n minus 1.
+  Set ch to slice of using t and last and n.
+  Set code to character code using ch.
+  Set is_semi to code is equal to 59.
+  Set is_dot to code is equal to 46.
+  If is_semi:
+    return slice of using t and 0 and last.
+  If is_dot:
+    return slice of using t and 0 and last.
+  return t.
+
+To first top comma:
+  expect s as string.
+  expect start as number.
+  Set n to length of using s.
+  Set best to 0 minus 1.
+  Set inside to 0.
+  Set depth to 0.
+  Set big to n is greater than 0.
+  If big:
+    Set n1 to n minus 1.
+    Set idxs to range numbers using 0 and n1.
+    Repeat for each i in idxs:
+      If best is less than 0:
+        Set ge_start to at least using i and start.
+        If ge_start:
+          Set j to i plus 1.
+          Set ch to slice of using s and i and j.
+          Set code to character code using ch.
+          Set is_quote to code is equal to 34.
+          If is_quote:
+            If inside is equal to 1:
+              Set inside to 0.
+            Otherwise:
+              Set inside to 1.
+          Otherwise:
+            If inside is equal to 0:
+              If code is equal to 40:
+                Set depth to depth plus 1.
+              If code is equal to 41:
+                Set depth to depth minus 1.
+              If code is equal to 44:
+                If depth is equal to 0:
+                  Set best to i.
+  return best.
+
+To find top phrase:
+  expect s as string.
+  expect phrase as string.
+  Set n to length of using s.
+  Set plen to length of using phrase.
+  Set best to 0 minus 1.
+  Set inside to 0.
+  Set depth to 0.
+  Set big to n is greater than 0.
+  If big:
+    Set n1 to n minus 1.
+    Set idxs to range numbers using 0 and n1.
+    Repeat for each i in idxs:
+      If best is less than 0:
+        Set j to i plus 1.
+        Set ch to slice of using s and i and j.
+        Set code to character code using ch.
+        Set is_quote to code is equal to 34.
+        If is_quote:
+          If inside is equal to 1:
+            Set inside to 0.
+          Otherwise:
+            Set inside to 1.
+        Otherwise:
+          If inside is equal to 0:
+            If code is equal to 40:
+              Set depth to depth plus 1.
+            If code is equal to 41:
+              Set depth to depth minus 1.
+            Set endp to i plus plen.
+            Set hi_ok to at most using endp and n.
+            If hi_ok:
+              If depth is equal to 0:
+                Set seg to slice of using s and i and endp.
+                If seg is equal to phrase:
+                  Set best to i.
+  return best.
+
+To expand line:
+  expect line as string.
+  Set clean to strip comment using line.
+  Set indent to leading spaces using clean.
+  Set ind_n to length of using indent.
+  Set cn to length of using clean.
+  Set body to slice of using clean and ind_n and cn.
+  Set bn to length of using body.
+  Set is_inline to false.
+  If bn is greater than 3:
+    Set head3 to slice of using body and 0 and 3.
+    If head3 is equal to "If ":
+      Set b1 to bn minus 1.
+      Set blast to slice of using body and b1 and bn.
+      Set colon to blast is equal to ":".
+      If negate using colon:
+        Set comma to first top comma using body and 3.
+        Set comma_ok to at least using comma and 0.
+        If comma_ok:
+          Set is_inline to true.
+  If negate using is_inline:
+    return clean.
+  Set cpos to first top comma using body and 3.
+  Set cond_part to slice of using body and 0 and cpos.
+  Set cp_n to length of using cond_part.
+  Set cond_body to slice of using cond_part and 3 and cp_n.
+  Set cond to trim spaces using cond_body.
+  Set after_comma to cpos plus 1.
+  Set rest_raw to slice of using body and after_comma and bn.
+  Set rest to trim spaces using rest_raw.
+  Set then_text to rest.
+  Set has_else to false.
+  Set else_text to "".
+  Set other_pos to find top phrase using rest and "Otherwise,".
+  Set ge0 to at least using other_pos and 0.
+  If ge0:
+    Set has_else to true.
+    Set then_raw to slice of using rest and 0 and other_pos.
+    Set then_text to trim spaces using then_raw.
+    Set after_other to other_pos plus 10.
+    Set rn to length of using rest.
+    Set else_raw to slice of using rest and after_other and rn.
+    Set else_text to trim spaces using else_raw.
+  Set then_stmt to strip tail stop using then_text.
+  Set child to text together using indent and "  ".
+  Set out1 to text together using indent and "If ".
+  Set out2 to text together using out1 and cond.
+  Set out3 to text together using out2 and ":\n".
+  Set out4 to text together using out3 and child.
+  Set out5 to text together using out4 and then_stmt.
+  Set out6 to text together using out5 and ".".
+  If negate using has_else:
+    return out6.
+  Set else_stmt to strip tail stop using else_text.
+  Set o1 to text together using out6 and "\n".
+  Set o2 to text together using o1 and indent.
+  Set o3 to text together using o2 and "Otherwise:\n".
+  Set o4 to text together using o3 and child.
+  Set o5 to text together using o4 and else_stmt.
+  return text together using o5 and ".".
+
 To translate text:
   expect source as string.
   Set raw_lines to split text using source and "\n".
   Set merged to merge lines from using raw_lines and 0.
-  Set lines to split text using merged and "\n".
+  Set lines0 to split text using merged and "\n".
+  Set expanded to "".
+  Repeat for each ln in lines0:
+    Set ex to expand line using ln.
+    Set joined to text together using expanded and "\n".
+    Set expanded to text together using joined and ex.
+  Set lines to split text using expanded and "\n".
   Set r to translate lines from using lines and 0 and 1.
   Set out to r["out"].
   return text together using out and "\n".

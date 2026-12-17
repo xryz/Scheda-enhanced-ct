@@ -54,6 +54,12 @@ CASES = [
     ('using core.\nusing io.\nusing reverse.\nSet n to length of using "a(b";\nShow n;\n', "3\n"),
     ("using core.\nusing io.\nSet x to ((1 plus\n 2) times\n (3 plus 4));\nShow x;\n",
      "21\n"),
+    ("using core.\nusing io.\nTo clamp2:\n  expect a as integer.\n  Set result to 0.\n"
+     "  If a is greater than 100, Set result to 100; Otherwise, Set result to a.\n"
+     "  return result.\nShow clamp2 using 250.\nShow clamp2 using 50.\n", "100\n50\n"),
+    ("using core.\nusing io.\nTo f:\n  expect a as integer.\n  Set x to a.\n"
+     "  If a is less than 0, Set x to 0.\n  return x.\nShow f using 5.\n"
+     "Set m to 0 minus 5.\nSet z to f using m.\nShow z.\n", "5\n0\n"),
 ]
 
 

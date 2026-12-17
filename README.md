@@ -58,3 +58,13 @@ the translated `.ct` with the core compiler, runs it and compares stdout to the 
   parenthesised group that spans lines into one logical line before hoisting; comments on
   continuation lines are stripped and leading indentation collapsed to one space. `verify.py`
   now runs 8 cases (single/multi-line groups, nested multiline, paren inside a string literal).
+
+
+## Inline If/Otherwise (ternary-style one-liner) (2026-12-17)
+
+- `expand line`: a line `If <cond>, <statement>; Otherwise, <statement>.` (comma after the condition,
+  optional `Otherwise,` branch, trailing `.` or `;` accepted) is expanded before hoisting to the
+  block form `If <cond>:` / `  <statement>.` / `Otherwise:` / `  <statement>.`; a branch without
+  `Otherwise` expands to a single `If` block. Quote- and comment-aware; nested parens in the
+  condition hoist per generated line. `verify.py` now runs 10 cases (inline clamp -> 100/50,
+  inline no-else -> 5/0).

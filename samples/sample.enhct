@@ -1,0 +1,11 @@
+using core.
+using io.
+
+# Enhanced-CT sample: comments, semicolons, parenthesised expressions
+Set base to 10;
+Set doubled to (base times 2) plus 1;
+Set nested to (base plus (doubled times 2)) minus 1;
+Show doubled;
+Show nested;
+Set tag to "a#b";
+Show tag;

@@ -1,0 +1,177 @@
+using core.
+using reverse.
+
+Export translate text.
+Export strip comment.
+Export fix terminator.
+Export leading spaces.
+Export last open.
+Export hoist parens.
+
+To leading spaces:
+  expect line as string.
+  Set n to length of using line.
+  Set count to 0.
+  Set done to false.
+  Set big to n is greater than 0.
+  If big:
+    Set last to n minus 1.
+    Set idxs to range numbers using 0 and last.
+    Repeat for each i in idxs:
+      Set active to negate using done.
+      If active:
+        Set j to i plus 1.
+        Set ch to slice of using line and i and j.
+        Set code to character code using ch.
+        Set is_space to code is equal to 32.
+        If is_space:
+          Set count to count plus 1.
+        Otherwise:
+          Set done to true.
+  return slice of using line and 0 and count.
+
+To last open:
+  expect s as string.
+  expect limit as number.
+  Set best to 0 minus 1.
+  Set last to limit minus 1.
+  Set has_range to at least using last and 0.
+  If has_range:
+    Set idxs to range numbers using 0 and last.
+    Repeat for each i in idxs:
+      Set j to i plus 1.
+      Set ch to slice of using s and i and j.
+      Set code to character code using ch.
+      Set is_open to code is equal to 40.
+      If is_open:
+        Set best to i.
+  return best.
+
+To strip comment:
+  expect line as string.
+  Set n to length of using line.
+  Set cut to 0 minus 1.
+  Set inside to 0.
+  Set big to n is greater than 0.
+  If big:
+    Set last to n minus 1.
+    Set idxs to range numbers using 0 and last.
+    Repeat for each i in idxs:
+      Set j to i plus 1.
+      Set ch to slice of using line and i and j.
+      Set code to character code using ch.
+      Set is_quote to code is equal to 34.
+      If is_quote:
+        If inside is equal to 1:
+          Set inside to 0.
+        Otherwise:
+          Set inside to 1.
+      Otherwise:
+        If inside is equal to 0:
+          Set uncut to cut is less than 0.
+          If uncut:
+            Set is_hash to code is equal to 35.
+            If is_hash:
+              Set cut to i.
+  Set no_cut to cut is less than 0.
+  If no_cut:
+    return line.
+  return slice of using line and 0 and cut.
+
+To fix terminator:
+  expect line as string.
+  Set n to length of using line.
+  Set small to n is less than 1.
+  If small:
+    return line.
+  Set last to n minus 1.
+  Set ch to slice of using line and last and n.
+  Set code to character code using ch.
+  Set is_semi to code is equal to 59.
+  If negate using is_semi:
+    return line.
+  Set head to slice of using line and 0 and last.
+  return text together using head and ".".
+
+To hoist parens:
+  expect line as string.
+  expect counter as number.
+  Set close_pos to find text using line and ")".
+  Set no_close to close_pos is less than 0.
+  If no_close:
+    return {"pre": "", "body": line, "count": counter}.
+  Set open_pos to last open using line and close_pos.
+  Set no_open to open_pos is less than 0.
+  If no_open:
+    Set dead to halt using "unbalanced parenthesis".
+  Set n to length of using line.
+  Set inner_start to open_pos plus 1.
+  Set inner to slice of using line and inner_start and close_pos.
+  Set before to slice of using line and 0 and open_pos.
+  Set after_start to close_pos plus 1.
+  Set after to slice of using line and after_start and n.
+  Set temp_num to text of using counter.
+  Set temp to text together using "__p" and temp_num.
+  Set indent to leading spaces using line.
+  Set a to text together using "Set " and temp.
+  Set b to text together using a and " to ".
+  Set c to text together using b and inner.
+  Set assignment to text together using c and ".".
+  Set pre_line to text together using indent and assignment.
+  Set rebuilt to text together using before and temp.
+  Set next_line to text together using rebuilt and after.
+  Set next_counter to counter plus 1.
+  Set rest to hoist parens using next_line and next_counter.
+  Set rest_pre to rest["pre"].
+  Set rest_empty to rest_pre is equal to "".
+  Set pre_text to pre_line.
+  If negate using rest_empty:
+    Set nl to text together using pre_line and "\n".
+    Set pre_text to text together using nl and rest_pre.
+  return {"pre": pre_text, "body": rest["body"], "count": rest["count"]}.
+
+To process line:
+  expect line as string.
+  expect counter as number.
+  Set clean to strip comment using line.
+  Set hoisted to hoist parens using clean and counter.
+  Set body to hoisted["body"].
+  Set pre to hoisted["pre"].
+  Set next_counter to hoisted["count"].
+  Set fixed to fix terminator using body.
+  Set nl to text together using pre and "\n".
+  Set has_pre to pre is equal to "".
+  Set out to fixed.
+  If negate using has_pre:
+    Set out to text together using nl and fixed.
+  return {"text": out, "count": next_counter}.
+
+To translate lines from:
+  expect lines as iterable[string].
+  expect start as number.
+  expect counter as number.
+  Set n to length of using lines.
+  Set done to at least using start and n.
+  Set result to {"out": "", "count": counter}.
+  If negate using done:
+    Set line to item at using lines and start.
+    Set r to process line using line and counter.
+    Set text to r["text"].
+    Set next to start plus 1.
+    Set next_counter to r["count"].
+    Set rest to translate lines from using lines and next and next_counter.
+    Set rest_out to rest["out"].
+    Set rest_empty to rest_out is equal to "".
+    Set joined to text.
+    If negate using rest_empty:
+      Set nl to text together using text and "\n".
+      Set joined to text together using nl and rest_out.
+    Set result to {"out": joined, "count": rest["count"]}.
+  return result.
+
+To translate text:
+  expect source as string.
+  Set lines to split text using source and "\n".
+  Set r to translate lines from using lines and 0 and 1.
+  Set out to r["out"].
+  return text together using out and "\n".

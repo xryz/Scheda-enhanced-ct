@@ -64,7 +64,9 @@ CASES = [
      "  Set base to 10, doubled to (base times 2) plus 1, and nested to (base plus (doubled times 2)) minus 1;\n"
      "  return base plus doubled plus nested.\nShow demo using 0.\n", "82\n"),
     ("using core.\nusing reverse.\nusing io.\nSet s to \"hello\".\nSet i to 1.\nSet j to 4.\n"
-     "Set ch to slice of using s, i, j;\nShow ch.\n", "ell\n"),
+     "Set ch to slice of using: s, i, j;\nShow ch.\n", "ell\n"),
+    ("using core.\nusing reverse.\nusing io.\nSet s to \"hello\".\nSet i to 1.\n"
+     "Set ch to slice of using: s, (i plus 1), (i plus 3);\nShow ch.\n", "ll\n"),
 ]
 
 

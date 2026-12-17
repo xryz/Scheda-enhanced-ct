@@ -11,6 +11,7 @@ Export paren depth.
 Export merge lines from.
 Export expand line.
 Export expand set line.
+Export fix call commas.
 
 To leading spaces:
   expect line as string.
@@ -459,6 +460,73 @@ To is clause start:
   Set is_sp to w3 is equal to " ".
   return both using is_to and is_sp.
 
+To fix call commas:
+  expect line as string.
+  Set s to strip comment using line.
+  Set n to length of using s.
+  Set out to "".
+  Set inside to 0.
+  Set in_args to false.
+  Set pos to 0.
+  Repeat for each step in range numbers using 0 and n:
+    Set under to pos is less than n.
+    If under:
+      Set pos1 to pos plus 1.
+      Set ch to slice of using s and pos and pos1.
+      Set code to character code using ch.
+      Set is_quote to code is equal to 34.
+      If is_quote:
+        If inside is equal to 1:
+          Set inside to 0.
+        Otherwise:
+          Set inside to 1.
+        Set out to text together using out and ch.
+        Set pos to pos1.
+      Otherwise:
+        Set is_key to false.
+        If inside is equal to 0:
+          Set pos6 to pos plus 6.
+          Set fit6 to at most using pos6 and n.
+          If fit6:
+            Set seg to slice of using s and pos and pos6.
+            If seg is equal to "using:":
+              Set out to text together using out and "using ".
+              Set in_args to true.
+              Set pos7 to pos6 plus 1.
+              Set fit7 to at most using pos7 and n.
+              If fit7:
+                Set sep to slice of using s and pos6 and pos7.
+                If sep is equal to " ":
+                  Set pos to pos7.
+                Otherwise:
+                  Set pos to pos6.
+              Otherwise:
+                Set pos to pos6.
+              Set is_key to true.
+        If negate using is_key:
+          Set is_comma to code is equal to 44.
+          Set replace_c to false.
+          If in_args:
+            If inside is equal to 0:
+              If is_comma:
+                Set replace_c to true.
+          If replace_c:
+            Set pos2 to pos1 plus 1.
+            Set fit2 to at most using pos2 and n.
+            Set spaced to false.
+            If fit2:
+              Set nxt to slice of using s and pos1 and pos2.
+              If nxt is equal to " ":
+                Set spaced to true.
+            If spaced:
+              Set out to text together using out and " and".
+            Otherwise:
+              Set out to text together using out and " and ".
+          Otherwise:
+            Set out to text together using out and ch.
+          Set pos to pos1.
+  return out.
+
 To expand set line:
   expect line as string.
   Set clean to strip comment using line.
@@ -611,7 +679,13 @@ To translate text:
       Set ex to expand line using ln.
     Set joined to text together using expanded and "\n".
     Set expanded to text together using joined and ex.
-  Set lines to split text using expanded and "\n".
+  Set lines1 to split text using expanded and "\n".
+  Set rewritten to "".
+  Repeat for each rl in lines1:
+    Set rw to fix call commas using rl.
+    Set rj to text together using rewritten and "\n".
+    Set rewritten to text together using rj and rw.
+  Set lines to split text using rewritten and "\n".
   Set r to translate lines from using lines and 0 and 1.
   Set out to r["out"].
   return text together using out and "\n".

@@ -84,3 +84,11 @@ the translated `.ct` with the core compiler, runs it and compares stdout to the 
   starts a new clause (`<name> to …`, optional leading `and`). Commas inside a call such as
   `slice of using s, i, j` stay call separators (the core already accepts comma-separated call
   arguments). `verify.py` 12 cases (`slice of using s, i, j` -> `ell`).
+
+
+## `using:` argument list (2026-12-17)
+
+- `fix call commas`: `using:` introduces an argument list; commas in it (outside quotes, after
+  hoisting) become `and`, so `slice of using: s, i, j` -> `slice of using s and i and j`.
+  Grouped args like `using: s, (i plus 1), (i plus 3)` hoist first and pass through. `verify.py`
+  13 cases (`ell`, `ll`).

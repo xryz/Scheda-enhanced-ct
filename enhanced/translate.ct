@@ -10,6 +10,7 @@ Export hoist parens.
 Export paren depth.
 Export merge lines from.
 Export expand line.
+Export expand set line.
 
 To leading spaces:
   expect line as string.
@@ -413,6 +414,65 @@ To find top phrase:
                   Set best to i.
   return best.
 
+To expand set line:
+  expect line as string.
+  Set clean to strip comment using line.
+  Set indent to leading spaces using clean.
+  Set ind_n to length of using indent.
+  Set cn to length of using clean.
+  Set body to slice of using clean and ind_n and cn.
+  Set bn to length of using body.
+  Set is_set to false.
+  If bn is greater than 4:
+    Set head4 to slice of using body and 0 and 4.
+    If head4 is equal to "Set ":
+      Set first_c to first top comma using body and 4.
+      Set fc_ok to at least using first_c and 0.
+      If fc_ok:
+        Set is_set to true.
+  If negate using is_set:
+    return "".
+  Set out to "".
+  Set start to 0.
+  Set more to true.
+  Repeat for each step in range numbers using 0 and 200:
+    If more:
+      Set cpos to first top comma using body and start.
+      Set has_c to at least using cpos and 0.
+      Set end to bn.
+      If has_c:
+        Set end to cpos.
+      Set clause_raw to slice of using body and start and end.
+      Set clause to trim spaces using clause_raw.
+      Set cl_n to length of using clause.
+      Set and3 to slice of using clause and 0 and 3.
+      Set is_and3 to and3 is equal to "and".
+      If is_and3:
+        Set cl_n2 to length of using clause.
+        Set after_and to 4.
+        Set rest_cl to slice of using clause and after_and and cl_n2.
+        Set clause to trim spaces using rest_cl.
+      Set cl2 to trim spaces using clause.
+      Set cl2_n to length of using cl2.
+      Set cl_head to slice of using cl2 and 0 and 4.
+      Set has_set to cl_head is equal to "Set ".
+      Set stmt to cl2.
+      If negate using has_set:
+        Set stmt to text together using "Set " and cl2.
+      Set stmt_body to strip tail stop using stmt.
+      Set line_out1 to text together using indent and stmt_body.
+      Set line_out to text together using line_out1 and ".".
+      If out is equal to "":
+        Set out to line_out.
+      Otherwise:
+        Set out1 to text together using out and "\n".
+        Set out to text together using out1 and line_out.
+      If has_c:
+        Set start to cpos plus 1.
+      Otherwise:
+        Set more to false.
+  return out.
+
 To expand line:
   expect line as string.
   Set clean to strip comment using line.
@@ -481,7 +541,11 @@ To translate text:
   Set lines0 to split text using merged and "\n".
   Set expanded to "".
   Repeat for each ln in lines0:
-    Set ex to expand line using ln.
+    Set ex0 to expand set line using ln.
+    Set ex to ex0.
+    Set ex_empty to ex0 is equal to "".
+    If ex_empty:
+      Set ex to expand line using ln.
     Set joined to text together using expanded and "\n".
     Set expanded to text together using joined and ex.
   Set lines to split text using expanded and "\n".

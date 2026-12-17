@@ -68,3 +68,11 @@ the translated `.ct` with the core compiler, runs it and compares stdout to the 
   `Otherwise` expands to a single `If` block. Quote- and comment-aware; nested parens in the
   condition hoist per generated line. `verify.py` now runs 10 cases (inline clamp -> 100/50,
   inline no-else -> 5/0).
+
+
+## Comma-separated `Set` clauses (2026-12-17)
+
+- `expand set line`: `Set base to 10, doubled to (expr), and nested to (expr);` splits at top-level
+  commas (quote- and paren-aware), strips a leading `and` on the last clause, prefixes `Set ` to
+  clauses after the first, and expands to one `Set ... .` per clause; parentheses still hoist per
+  line. `verify.py` 11 cases (base 10 / doubled 21 / nested 51 -> 82).

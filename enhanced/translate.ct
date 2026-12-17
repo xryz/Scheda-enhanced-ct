@@ -458,7 +458,7 @@ To is clause start:
   Set w3 to slice of using after_sp and 2 and 3.
   Set is_to to w2 is equal to "to".
   Set is_sp to w3 is equal to " ".
-  return both using is_to and is_sp.
+  return conjunction using is_to and is_sp.
 
 To fix call commas:
   expect line as string.

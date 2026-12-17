@@ -60,6 +60,9 @@ CASES = [
     ("using core.\nusing io.\nTo f:\n  expect a as integer.\n  Set x to a.\n"
      "  If a is less than 0, Set x to 0.\n  return x.\nShow f using 5.\n"
      "Set m to 0 minus 5.\nSet z to f using m.\nShow z.\n", "5\n0\n"),
+    ("using core.\nusing io.\nTo demo:\n  expect a as integer.\n"
+     "  Set base to 10, doubled to (base times 2) plus 1, and nested to (base plus (doubled times 2)) minus 1;\n"
+     "  return base plus doubled plus nested.\nShow demo using 0.\n", "82\n"),
 ]
 
 

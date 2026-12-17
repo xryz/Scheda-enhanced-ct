@@ -76,3 +76,11 @@ the translated `.ct` with the core compiler, runs it and compares stdout to the 
   commas (quote- and paren-aware), strips a leading `and` on the last clause, prefixes `Set ` to
   clauses after the first, and expands to one `Set ... .` per clause; parentheses still hoist per
   line. `verify.py` 11 cases (base 10 / doubled 21 / nested 51 -> 82).
+
+
+## Call-argument commas vs clause commas (2026-12-17)
+
+- A top-level comma in a `Set` line is treated as a clause boundary only when the text after it
+  starts a new clause (`<name> to …`, optional leading `and`). Commas inside a call such as
+  `slice of using s, i, j` stay call separators (the core already accepts comma-separated call
+  arguments). `verify.py` 12 cases (`slice of using s, i, j` -> `ell`).

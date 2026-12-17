@@ -414,6 +414,51 @@ To find top phrase:
                   Set best to i.
   return best.
 
+To is clause start:
+  expect s as string.
+  expect pos as number.
+  Set n to length of using s.
+  Set ge_n to at least using pos and n.
+  If ge_n:
+    return false.
+  Set tail_raw to slice of using s and pos and n.
+  Set tail to trim spaces using tail_raw.
+  Set tl to length of using tail.
+  Set small to tl is less than 3.
+  If small:
+    return false.
+  Set h3 to slice of using tail and 0 and 3.
+  If h3 is equal to "and":
+    If tl is greater than 4:
+      Set h4 to slice of using tail and 3 and 4.
+      If h4 is equal to " ":
+        Set rest_raw to slice of using tail and 4 and tl.
+        Set tail to trim spaces using rest_raw.
+  Set tl2 to length of using tail.
+  Set first_space to 0 minus 1.
+  Set tl2_m1 to tl2 minus 1.
+  Set idxs to range numbers using 0 and tl2_m1.
+  Repeat for each i in idxs:
+    If first_space is less than 0:
+      Set j to i plus 1.
+      Set ch to slice of using tail and i and j.
+      Set code to character code using ch.
+      If code is equal to 32:
+        Set first_space to i.
+  If first_space is less than 1:
+    return false.
+  Set after_raw to slice of using tail and first_space and tl2.
+  Set after_sp to trim spaces using after_raw.
+  Set al to length of using after_sp.
+  Set ok_to to at least using al and 3.
+  If negate using ok_to:
+    return false.
+  Set w2 to slice of using after_sp and 0 and 2.
+  Set w3 to slice of using after_sp and 2 and 3.
+  Set is_to to w2 is equal to "to".
+  Set is_sp to w3 is equal to " ".
+  return both using is_to and is_sp.
+
 To expand set line:
   expect line as string.
   Set clean to strip comment using line.
@@ -438,7 +483,25 @@ To expand set line:
   Repeat for each step in range numbers using 0 and 200:
     If more:
       Set cpos to first top comma using body and start.
-      Set has_c to at least using cpos and 0.
+      Set found_break to false.
+      Set scan_pos to start.
+      Set scan_more to true.
+      Repeat for each trial in range numbers using 0 and 200:
+        If scan_more:
+          Set c2 to first top comma using body and scan_pos.
+          Set has_c2 to at least using c2 and 0.
+          If has_c2:
+            Set after_c2 to c2 plus 1.
+            Set is_break to is clause start using body and after_c2.
+            If is_break:
+              Set cpos to c2.
+              Set found_break to true.
+              Set scan_more to false.
+            Otherwise:
+              Set scan_pos to after_c2.
+          Otherwise:
+            Set scan_more to false.
+      Set has_c to found_break.
       Set end to bn.
       If has_c:
         Set end to cpos.

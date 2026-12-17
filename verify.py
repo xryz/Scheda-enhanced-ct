@@ -50,6 +50,10 @@ CASES = [
     ("using core.\nusing io.\n# only a comment\nShow (2 plus 3) times 4.\n", "20\n"),
     ("using core.\nusing io.\nSet x to 5;\nSet y to (x plus 1) times (x minus 1);\nShow y;\n", "24\n"),
     ("using core.\nusing io.\nShow \"(\";\n", "(\n"),
+    ("using core.\nusing io.\nSet x to (1 plus\n  2) times 3;\nShow x;\n", "9\n"),
+    ('using core.\nusing io.\nusing reverse.\nSet n to length of using "a(b";\nShow n;\n', "3\n"),
+    ("using core.\nusing io.\nSet x to ((1 plus\n 2) times\n (3 plus 4));\nShow x;\n",
+     "21\n"),
 ]
 
 

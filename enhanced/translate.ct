@@ -7,6 +7,8 @@ Export fix terminator.
 Export leading spaces.
 Export last open.
 Export hoist parens.
+Export paren depth.
+Export merge lines from.
 
 To leading spaces:
   expect line as string.
@@ -205,9 +207,84 @@ To translate lines from:
     Set result to {"out": joined, "count": rest["count"]}.
   return result.
 
+To paren depth:
+  expect line as string.
+  Set clean to strip comment using line.
+  Set n to length of using clean.
+  Set depth to 0.
+  Set inside to 0.
+  Set big to n is greater than 0.
+  If big:
+    Set last to n minus 1.
+    Set idxs to range numbers using 0 and last.
+    Repeat for each i in idxs:
+      Set j to i plus 1.
+      Set ch to slice of using clean and i and j.
+      Set code to character code using ch.
+      Set is_quote to code is equal to 34.
+      If is_quote:
+        If inside is equal to 1:
+          Set inside to 0.
+        Otherwise:
+          Set inside to 1.
+      Otherwise:
+        If inside is equal to 0:
+          Set is_open to code is equal to 40.
+          If is_open:
+            Set depth to depth plus 1.
+          Set is_close to code is equal to 41.
+          If is_close:
+            Set depth to depth minus 1.
+  return depth.
+
+To gather group:
+  expect lines as iterable[string].
+  expect idx as number.
+  expect acc as string.
+  Set d to paren depth using acc.
+  Set open_balance to d is greater than 0.
+  If negate using open_balance:
+    return {"text": acc, "next": idx}.
+  Set n to length of using lines.
+  Set next_idx to idx plus 1.
+  Set at_end to at least using next_idx and n.
+  If at_end:
+    Set dead to halt using "unclosed parenthesis".
+  Set cont_raw to item at using lines and next_idx.
+  Set cont to strip comment using cont_raw.
+  Set indent to leading spaces using cont.
+  Set ind_n to length of using indent.
+  Set cont_n to length of using cont.
+  Set cont_body to slice of using cont and ind_n and cont_n.
+  Set c1 to text together using acc and " ".
+  Set acc2 to text together using c1 and cont_body.
+  return gather group using lines and next_idx and acc2.
+
+To merge lines from:
+  expect lines as iterable[string].
+  expect start as number.
+  Set n to length of using lines.
+  Set at_end to at least using start and n.
+  If at_end:
+    return "".
+  Set line to item at using lines and start.
+  Set first to strip comment using line.
+  Set gr to gather group using lines and start and first.
+  Set text to gr["text"].
+  Set next to gr["next"].
+  Set after to next plus 1.
+  Set rest to merge lines from using lines and after.
+  Set rest_empty to rest is equal to "".
+  If rest_empty:
+    return text.
+  Set nl to text together using text and "\n".
+  return text together using nl and rest.
+
 To translate text:
   expect source as string.
-  Set lines to split text using source and "\n".
+  Set raw_lines to split text using source and "\n".
+  Set merged to merge lines from using raw_lines and 0.
+  Set lines to split text using merged and "\n".
   Set r to translate lines from using lines and 0 and 1.
   Set out to r["out"].
   return text together using out and "\n".

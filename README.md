@@ -50,3 +50,11 @@ the translated `.ct` with the core compiler, runs it and compares stdout to the 
 - Parentheses become `Set __pN to …` lines at the same indentation as their statement; a group
   spanning lines is not supported (ClearText itself is line-based).
 - There is no `while` in ClearText, so the translator is recursive over lines and indices.
+
+
+## Multiline groups and quote-safe depth (2026-12-17)
+
+- `paren depth` (quote- and comment-aware), `gather group` and `merge lines from` join a
+  parenthesised group that spans lines into one logical line before hoisting; comments on
+  continuation lines are stripped and leading indentation collapsed to one space. `verify.py`
+  now runs 8 cases (single/multi-line groups, nested multiline, paren inside a string literal).

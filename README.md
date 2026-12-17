@@ -46,8 +46,7 @@ the translated `.ct` with the core compiler, runs it and compares stdout to the 
 
 ## Limits (honest list)
 
-- Parentheses inside a string literal are not protected yet: `Show "(";` would be treated as a
-  group. Quote-aware parenthesising is the next slice.
+- Parentheses inside a string literal are protected (quote-aware scan).
 - Parentheses become `Set __pN to …` lines at the same indentation as their statement; a group
   spanning lines is not supported (ClearText itself is line-based).
 - There is no `while` in ClearText, so the translator is recursive over lines and indices.

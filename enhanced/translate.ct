@@ -35,6 +35,7 @@ To last open:
   expect limit as number.
   Set best to 0 minus 1.
   Set last to limit minus 1.
+  Set inside to 0.
   Set has_range to at least using last and 0.
   If has_range:
     Set idxs to range numbers using 0 and last.
@@ -42,10 +43,45 @@ To last open:
       Set j to i plus 1.
       Set ch to slice of using s and i and j.
       Set code to character code using ch.
-      Set is_open to code is equal to 40.
-      If is_open:
-        Set best to i.
+      Set is_quote to code is equal to 34.
+      If is_quote:
+        If inside is equal to 1:
+          Set inside to 0.
+        Otherwise:
+          Set inside to 1.
+      Otherwise:
+        If inside is equal to 0:
+          Set is_open to code is equal to 40.
+          If is_open:
+            Set best to i.
   return best.
+
+To first close:
+  expect line as string.
+  Set n to length of using line.
+  Set found to 0 minus 1.
+  Set inside to 0.
+  Set has_range to n is greater than 0.
+  If has_range:
+    Set last to n minus 1.
+    Set idxs to range numbers using 0 and last.
+    Repeat for each i in idxs:
+      Set j to i plus 1.
+      Set ch to slice of using line and i and j.
+      Set code to character code using ch.
+      Set is_quote to code is equal to 34.
+      If is_quote:
+        If inside is equal to 1:
+          Set inside to 0.
+        Otherwise:
+          Set inside to 1.
+      Otherwise:
+        If inside is equal to 0:
+          If found is less than 0:
+            Set is_close to code is equal to 41.
+            If is_close:
+              Set found to i.
+  return found.
 
 To strip comment:
   expect line as string.
@@ -96,7 +132,7 @@ To fix terminator:
 To hoist parens:
   expect line as string.
   expect counter as number.
-  Set close_pos to find text using line and ")".
+  Set close_pos to first close using line.
   Set no_close to close_pos is less than 0.
   If no_close:
     return {"pre": "", "body": line, "count": counter}.

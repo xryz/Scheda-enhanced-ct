@@ -92,3 +92,8 @@ the translated `.ct` with the core compiler, runs it and compares stdout to the 
   hoisting) become `and`, so `slice of using: s, i, j` -> `slice of using s and i and j`.
   Grouped args like `using: s, (i plus 1), (i plus 3)` hoist first and pass through. `verify.py`
   13 cases (`ell`, `ll`).
+
+
+## Showcase sample
+
+`samples/showcase.enhct` combines comments, semicolons, nested parentheses, an inline `If`/`Otherwise`, comma-separated `Set` clauses, and `using:` argument lists. `verify.py` translates it, compiles it with the core compiler, runs it and expects `100`, `29`, `lea`.

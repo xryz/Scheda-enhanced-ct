@@ -1,0 +1,26 @@
+using core.
+using io.
+using reverse.
+
+# Enhanced-CT showcase: comments, semicolons, grouping, inline If, comma Set, using: args
+To clamp:
+  expect value as integer.
+  Set result to value;
+  If value is greater than 100, Set result to 100; Otherwise, Set result to value.
+  return result.
+
+To scale:
+  expect value as integer.
+  Set base to 10, doubled to (value times 2), and bonus to (base plus (doubled times 2)) minus 1;
+  return bonus.
+
+To slice demo:
+  expect text as string.
+  Set start to 1;
+  Set stop to 4;
+  Set middle to slice of using: text, start, stop;
+  return middle.
+
+Show clamp using 250;
+Show scale using 5;
+Show slice demo using "clear text";

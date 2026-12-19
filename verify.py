@@ -46,6 +46,7 @@ def run_py(py_source: str) -> str:
 
 CASES = [
     (open(os.path.join(HERE, "samples", "sample.enhct")).read(), "21\n51\na#b\n"),
+    (open(os.path.join(HERE, "samples", "showcase.enhct")).read(), "100\n29\nlea\n"),
     ("using core.\nusing io.\nShow 1;\n", "1\n"),
     ("using core.\nusing io.\n# only a comment\nShow (2 plus 3) times 4.\n", "20\n"),
     ("using core.\nusing io.\nSet x to 5;\nSet y to (x plus 1) times (x minus 1);\nShow y;\n", "24\n"),

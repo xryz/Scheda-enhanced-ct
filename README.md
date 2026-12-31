@@ -1,8 +1,12 @@
 # Enhanced-CT
 
-A more readable *superscript* over the ClearText Standard dialect. The core stays simple
+## Support Scheda
+
+If Scheda is useful to you, you can leave a tip on Ko-fi: <https://ko-fi.com/kris690383>.
+
+A more readable *superscript* over the Scheda Standard dialect. The core stays simple
 ("minimal punctuation" is a core design decision); Enhanced-CT is a **translator written in
-ClearText** (`enhanced/translate.ct`) that accepts extra punctuation and emits standard `.ct`.
+Scheda** (`enhanced/translate.ct`) that accepts extra punctuation and emits standard `.ct`.
 
 ## What Enhanced-CT adds
 
@@ -14,7 +18,7 @@ ClearText** (`enhanced/translate.ct`) that accepts extra punctuation and emits s
 | nested groups | `(a plus (b times 2)) minus 1` | innermost first, `__p1`, `__p2`, … |
 | commas | pass through (core already accepts commas between call arguments and composition stages) | unchanged |
 
-Nothing else is changed: the output is ordinary Standard ClearText compiled by the core
+Nothing else is changed: the output is ordinary Standard Scheda compiled by the core
 compiler.
 
 ## Example
@@ -41,15 +45,15 @@ Show tag;
 python3 verify.py
 ```
 
-compiles `enhanced/translate.ct` with the ClearText core compiler, translates each case, compiles
+compiles `enhanced/translate.ct` with the Scheda core compiler, translates each case, compiles
 the translated `.ct` with the core compiler, runs it and compares stdout to the expected answer.
 
 ## Limits (honest list)
 
 - Parentheses inside a string literal are protected (quote-aware scan).
 - Parentheses become `Set __pN to …` lines at the same indentation as their statement; a group
-  spanning lines is not supported (ClearText itself is line-based).
-- There is no `while` in ClearText, so the translator is recursive over lines and indices.
+  spanning lines is not supported (Scheda itself is line-based).
+- There is no `while` in Scheda, so the translator is recursive over lines and indices.
 
 
 ## Multiline groups and quote-safe depth (2026-12-17)

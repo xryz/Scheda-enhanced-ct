@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Verify Enhanced-CT: translate with the .ct-written translator, compile with the core
-ClearText compiler, run, compare stdout with the expected answer."""
+Scheda compiler, run, compare stdout with the expected answer."""
 from __future__ import annotations
 
 import os
@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CORE_SRC = os.environ.get("CLEARTEXT_CORE_SRC", "/opt/cleartext-core/src")
+CORE_SRC = os.environ.get("SCHEDA_CORE_SRC", "/opt/scheda-core/src")
 
 
 def compile_ct_source(source: str) -> str:
@@ -18,10 +18,10 @@ def compile_ct_source(source: str) -> str:
         with open(path, "w") as fh:
             fh.write(source)
         env = dict(os.environ, PYTHONPATH=CORE_SRC)
-        r = subprocess.run([sys.executable, "-m", "cleartext.cli", "compile", path, "--stdout"],
+        r = subprocess.run([sys.executable, "-m", "scheda.cli", "compile", path, "--stdout"],
                            capture_output=True, text=True, env=env)
         if r.returncode != 0:
-            raise RuntimeError(f"cleartext compile failed:\n{r.stdout}{r.stderr}\n---\n{source}")
+            raise RuntimeError(f"scheda compile failed:\n{r.stdout}{r.stderr}\n---\n{source}")
         return r.stdout
 
 
